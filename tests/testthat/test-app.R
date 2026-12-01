@@ -81,3 +81,47 @@ test_that("the playground drives live agents", {
   })
   expect_equal(get_traces()$name, "summarizer · invoke")
 })
+
+test_that("the dashboard lists failing and slow traces and opens them", {
+  store <- fresh_store()
+  ok <- new_agent("fine")
+  broken <- new_agent("broken", chat = mock_chat(error_rate = 1))
+  instrument(list(ok, broken))
+  suppressMessages(ok$invoke("hello"))
+  try(suppressMessages(broken$invoke("hello")), silent = TRUE)
+  revision <- shiny::reactive(mini007ui:::store_revision(store))
+  opened <- NULL
+
+  shiny::testServer(mini007ui:::mod_dashboard_server, args = list(
+    store = store, revision = revision, navigate = function(tab, id = NULL) opened <<- list(tab, id)
+  ), {
+    session$setInputs(range = "all")
+    expect_match(as.character(output$errors$html), "broken · invoke")
+    expect_match(as.character(output$slowest$html), "fine · invoke")
+    failed <- get_traces(status = "error")$trace_id
+    session$setInputs(open = failed)
+    expect_equal(opened, list("traces", failed))
+  })
+})
+
+test_that("a single trace can be deleted from the trace explorer", {
+  store <- fresh_store()
+  agent <- new_agent()
+  instrument(agent)
+  suppressMessages({
+    agent$invoke("one")
+    agent$invoke("two")
+  })
+  ids <- get_traces()$trace_id
+  score_trace(ids[[1]], "quality", 1)
+  revision <- shiny::reactive(mini007ui:::store_revision(store))
+  shiny::testServer(mini007ui:::mod_traces_server,
+                    args = list(store = store, revision = revision, open_trace = shiny::reactiveVal(NULL)), {
+    session$setInputs(search = "", status = "", object = "", markdown = FALSE)
+    session$setInputs(pick = ids[[1]])
+    session$setInputs(delete_trace = 1, delete_trace_confirm = 1)
+    expect_equal(selected(), ids[[2]])
+  })
+  expect_equal(get_traces()$trace_id, ids[[2]])
+  expect_equal(nrow(get_scores()), 0L)
+})

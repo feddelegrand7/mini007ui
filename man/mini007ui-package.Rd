@@ -6,13 +6,13 @@
 \alias{mini007ui-package}
 \title{mini007ui: A 'shiny' Control Room for 'mini007' Agents}
 \description{
-A lightweight, local, 'Langfuse'-inspired companion for the 'mini007' multi-agent framework. Instruments 'mini007' agents, lead agents and workflows so that every call is recorded as a trace (inputs, outputs, latency, tokens, cost and errors) in a local 'SQLite' database, and provides a 'shiny' application to explore traces, monitor cost and latency, manage versioned prompts, chat with live agents and review paused human-in-the-loop steps.
+A lightweight, local, 'Langfuse'-inspired companion for the 'mini007' multi-agent framework. Instruments 'mini007' agents (including ReAct, router and architect agents), lead agents and workflows so that every call is recorded as a trace (inputs, outputs, latency, tokens, cost and errors) in a local 'SQLite' database, and provides a 'shiny' application to explore traces, monitor cost and latency, manage versioned prompts, chat with live agents and review paused human-in-the-loop steps.
 }
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://github.com/feddelegrand7/mini007}
-  \item Report bugs at \url{https://github.com/feddelegrand7/mini007/issues}
+  \item \url{https://github.com/feddelegrand7/mini007ui}
+  \item Report bugs at \url{https://github.com/feddelegrand7/mini007ui/issues}
 }
 
 }

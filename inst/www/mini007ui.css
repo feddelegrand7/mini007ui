@@ -214,3 +214,18 @@ table.dataTable tbody tr.selected .m7-cell-sub { color: var(--bs-secondary-color
 .m7-issue { display: flex; gap: .5rem; align-items: baseline; font-size: .85rem; margin-bottom: .35rem; }
 .m7-issue-error { color: var(--m7-err); }
 .m7-issue-warning { color: var(--m7-warn); }
+
+/* trace actions */
+.m7-trace-actions { float: right; margin-left: .5rem; }
+
+/* dashboard: clickable notable traces */
+.m7-notable { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.m7-notable-main { min-width: 0; }
+.m7-notable-main .m7-li-title, .m7-notable-main .m7-li-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m7-notable-value { font-variant-numeric: tabular-nums; font-size: .82rem; color: var(--bs-secondary-color); white-space: nowrap; }
+
+/* models & prices */
+.m7-models td { vertical-align: middle; }
+.m7-text-warn { color: var(--m7-warn) !important; }
+.m7-price-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; }
+.m7-price-grid .form-group { margin-bottom: .25rem; }

@@ -13,6 +13,9 @@
 #'   human-in-the-loop step.
 #' * **Prompts** - versioned prompts with labels, diffs and one-click use as
 #'   an agent's instruction.
+#' * **Models** - the models your agents called, with their usage and price.
+#'   Set a price for models ellmer has none for; it is saved in the store,
+#'   used for the cost of new calls and can fill in the cost of past ones.
 #'
 #' `launch_ui()` runs the app in the current R session, which lets the
 #' Playground and Review pages drive the live objects you pass in; the R
@@ -148,6 +151,7 @@ url_responds <- function(url) {
 activate_store <- function(store) {
   store <- open_store(store)
   .state$store <- store
+  safely(sync_prices(store))
   store
 }
 
@@ -233,6 +237,8 @@ app_ui <- function(objects, store) {
                      div(class = "m7-page", mod_review_ui("review"))),
     bslib::nav_panel("Prompts", value = "prompts", icon = shiny::icon("file-lines"),
                      div(class = "m7-page", mod_prompts_ui("prompts"))),
+    bslib::nav_panel("Models", value = "models", icon = shiny::icon("microchip"),
+                     div(class = "m7-page", mod_models_ui("models"))),
     bslib::nav_spacer(),
     bslib::nav_item(span(class = "m7-store-pill", title = store$path,
                          shiny::icon("database"), basename(store$path))),
@@ -265,6 +271,7 @@ app_server <- function(objects, store) {
     mod_playground_server("playground", objects, store, live, touch, navigate)
     pending_count <- mod_review_server("review", objects, store, live, touch, navigate)
     mod_prompts_server("prompts", store, revision, objects, touch)
+    mod_models_server("models", store, revision)
 
     output$review_badge <- shiny::renderUI({
       n <- pending_count()

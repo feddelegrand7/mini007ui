@@ -196,6 +196,39 @@ dashboard_scores <- function(store, since = NULL) {
      ORDER BY n DESC", list(since))
 }
 
+# LLM calls with tokens but no cost (their model had no price), by model.
+dashboard_unpriced <- function(store, since = NULL) {
+  since <- if (is.null(since)) 0 else as.numeric(since)
+  db_query(store, "
+    SELECT model, COUNT(*) AS n
+      FROM observations
+     WHERE type = 'generation' AND cost IS NULL AND model IS NOT NULL
+       AND (input_tokens IS NOT NULL OR output_tokens IS NOT NULL)
+       AND start_time >= ?
+     GROUP BY model
+     ORDER BY n DESC", list(since))
+}
+
+# A few traces worth a look: the latest failures, or the slowest successes.
+dashboard_notable <- function(store, since = NULL, kind = c("errors", "slowest"), n = 5L) {
+  kind <- match.arg(kind)
+  since <- if (is.null(since)) 0 else as.numeric(since)
+  sql <- if (kind == "errors") "
+    SELECT id AS trace_id, name, error, start_time, end_time - start_time AS latency
+      FROM observations
+     WHERE parent_id IS NULL AND status = 'error' AND start_time >= ?
+     ORDER BY start_time DESC
+     LIMIT ?" else "
+    SELECT id AS trace_id, name, error, start_time, end_time - start_time AS latency
+      FROM observations
+     WHERE parent_id IS NULL AND status = 'ok' AND end_time IS NOT NULL AND start_time >= ?
+     ORDER BY latency DESC
+     LIMIT ?"
+  out <- db_query(store, sql, list(since, as.integer(n)))
+  out$start_time <- as_posix(out$start_time)
+  out
+}
+
 trace_object_names <- function(store) {
   db_query(store, "
     SELECT DISTINCT object_name FROM observations

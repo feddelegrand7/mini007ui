@@ -30,6 +30,9 @@ fmt_count <- function(x) {
   }, character(1L))
 }
 
+# In the local time zone (as.Date() on a POSIXct would use UTC).
+is_today <- function(t) format(t, "%Y-%m-%d") == format(Sys.Date(), "%Y-%m-%d")
+
 fmt_time <- function(t) {
   ifelse(is.na(t), dash, format(t, "%Y-%m-%d %H:%M:%S"))
 }

@@ -1,7 +1,7 @@
 Package: mini007ui
 Type: Package
 Title: A 'shiny' Control Room for 'mini007' Agents
-Version: 0.2.0
+Version: 0.2.0.9000
 Authors@R:
     person(given = c("Mohamed", "El", "Fodil"),
            family = "Ihaddaden",
@@ -16,6 +16,8 @@ Description: A lightweight, local, 'Langfuse'-inspired companion for the
     latency, manage versioned prompts, chat with live agents and review
     paused human-in-the-loop steps.
 License: MIT + file LICENSE
+URL: https://github.com/feddelegrand7/mini007ui
+BugReports: https://github.com/feddelegrand7/mini007ui/issues
 Encoding: UTF-8
 Depends:
     R (>= 4.1.0)

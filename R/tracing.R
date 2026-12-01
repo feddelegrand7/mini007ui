@@ -149,6 +149,7 @@ run_in_span <- function(span, call_fn, finish, on_error = NULL) {
 trace_span <- function(self, spec, args, call_fn) {
   info <- describe_call(self, spec, args)
   streamed <- is_streamed_call(self, spec, args)
+  if (streamed) safely(sync_prices(get_store()))
   before <- if (streamed) safely(chat_snapshot(self$llm_object))
   span <- safely(span_start(
     type = "span", name = info$name, input = info$input, object = info$object,
@@ -375,6 +376,7 @@ object_info <- function(x) {
 # -- generations (LLM round-trips) -------------------------------------------------
 
 trace_generation <- function(self, spec, args, call_fn) {
+  safely(sync_prices(get_store()))
   obj <- object_info(self)
   before <- safely(chat_snapshot(self), default = list())
   metadata <- list(
@@ -424,6 +426,9 @@ chat_usage <- function(chat, before) {
   input_tokens <- output_tokens <- turn_cost <- 0
   has_tokens <- has_cost <- FALSE
   tools <- list()
+  # A price registered with mini007::set_prices() (or on the app's Models
+  # page) takes precedence over ellmer's, as it does for the agents' cost.
+  price <- safely(chat_price(chat))
 
   for (turn in new_turns) {
     if (identical(slot_value(turn, "role"), "assistant")) {
@@ -433,7 +438,11 @@ chat_usage <- function(chat, before) {
         output_tokens <- output_tokens + tokens[[2L]]
         has_tokens <- TRUE
       }
-      cost <- as_number(slot_value(turn, "cost"))
+      cost <- if (!is.null(price) && length(tokens) >= 2L && !anyNA(tokens[1:2])) {
+        tokens_cost(tokens, price)
+      } else {
+        as_number(slot_value(turn, "cost"))
+      }
       if (!is.na(cost)) {
         turn_cost <- turn_cost + cost
         has_cost <- TRUE
@@ -457,7 +466,7 @@ chat_usage <- function(chat, before) {
     }
   }
 
-  if (!has_cost) {
+  if (!has_cost && is.null(price)) {
     after <- tryCatch(as_number(chat$get_cost()), error = function(e) NA_real_)
     if (!is.na(after) && !is.na(before$cost %||% NA)) {
       turn_cost <- max(after - before$cost, 0)

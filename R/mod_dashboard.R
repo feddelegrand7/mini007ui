@@ -12,6 +12,7 @@ mod_dashboard_ui <- function(id) {
         selected = "all", inline = TRUE
       ))
     ),
+    shiny::uiOutput(ns("unpriced")),
     shiny::uiOutput(ns("kpis")),
     bslib::layout_columns(
       col_widths = c(7, 5),
@@ -22,6 +23,11 @@ mod_dashboard_ui <- function(id) {
       col_widths = c(8, 4),
       bslib::card(bslib::card_header("LLM usage by agent"), bslib::card_body(shiny::uiOutput(ns("by_agent")))),
       bslib::card(bslib::card_header("Scores"), bslib::card_body(shiny::uiOutput(ns("scores"))))
+    ),
+    bslib::layout_columns(
+      col_widths = c(6, 6),
+      bslib::card(bslib::card_header("Recent errors"), bslib::card_body(shiny::uiOutput(ns("errors")))),
+      bslib::card(bslib::card_header("Slowest traces"), bslib::card_body(shiny::uiOutput(ns("slowest"))))
     )
   )
 }
@@ -41,9 +47,42 @@ mod_dashboard_server <- function(id, store, revision, navigate) {
         ts = dashboard_timeseries(store, s, buckets = 30L),
         models = dashboard_usage(store, s, "model"),
         agents = dashboard_usage(store, s, "agent"),
-        scores = dashboard_scores(store, s)
+        scores = dashboard_scores(store, s),
+        unpriced = dashboard_unpriced(store, s),
+        errors = dashboard_notable(store, s, "errors"),
+        slowest = dashboard_notable(store, s, "slowest")
       )
     })
+
+    output$unpriced <- shiny::renderUI({
+      u <- data()$unpriced
+      if (nrow(u) == 0L) return(NULL)
+      div(
+        class = "alert alert-warning d-flex align-items-center gap-2 py-2",
+        shiny::icon("coins"),
+        div(
+          class = "flex-grow-1",
+          sprintf("%s LLM call(s) have no cost because %s %s no price, so the totals below are too low.",
+                  fmt_count(sum(u$n)), paste(u$model, collapse = ", "),
+                  if (nrow(u) == 1L) "has" else "have")
+        ),
+        shiny::actionButton(session$ns("set_prices"), "Set prices", class = "btn-sm btn-warning")
+      )
+    })
+    shiny::observeEvent(input$set_prices, navigate("models"))
+
+    output$errors <- shiny::renderUI({
+      e <- data()$errors
+      if (nrow(e) == 0L) return(empty_state("No errors in this period", icon = "circle-check"))
+      notable_list(session$ns("open"), e, sub = preview(e$error, 120L), value = fmt_time_short(e$start_time))
+    })
+
+    output$slowest <- shiny::renderUI({
+      s <- data()$slowest
+      if (nrow(s) == 0L) return(empty_state("No finished traces in this period", icon = "stopwatch"))
+      notable_list(session$ns("open"), s, sub = fmt_time_short(s$start_time), value = fmt_duration(s$latency))
+    })
+    shiny::observeEvent(input$open, navigate("traces", input$open))
 
     output$kpis <- shiny::renderUI({
       k <- data()$kpis
@@ -125,4 +164,22 @@ mod_dashboard_server <- function(id, store, revision, navigate) {
       hbar_list(s$name, s$mean, sprintf("%.2f", s$mean), subs = sprintf("%d score(s)", s$n))
     })
   })
+}
+
+# Clickable list of traces; clicking one opens it in the trace explorer.
+notable_list <- function(input_id, traces, sub, value) {
+  click_list(input_id, lapply(seq_len(nrow(traces)), function(i) item(
+    traces$trace_id[[i]], class = "m7-list-item m7-notable",
+    div(
+      class = "m7-notable-main",
+      div(class = "m7-li-title", traces$name[[i]]),
+      div(class = "m7-li-sub", sub[[i]])
+    ),
+    div(class = "m7-notable-value", value[[i]])
+  )))
+}
+
+fmt_time_short <- function(t) {
+  ifelse(is.na(t), dash,
+         ifelse(is_today(t), format(t, "%H:%M:%S"), format(t, "%b %d %H:%M")))
 }

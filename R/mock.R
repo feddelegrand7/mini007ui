@@ -660,6 +660,14 @@ seed_demo <- function(objs, store = get_store()) {
     )
     instrument(flaky)
     try(flaky$invoke("This call will fail"), silent = TRUE)
+    # A model nobody has a price for (like one released after your ellmer
+    # version): its calls have no cost until a price is set on the Models page.
+    scout <- mini007::Agent$new(
+      "scout", "You try out new models.",
+      mock_chat(model = "mock-preview", price = c(NA, NA))
+    )
+    instrument(scout)
+    scout$invoke("Which model are you, and what is new about you?")
     objs$brief$run("The history of the R programming language")
   })
 

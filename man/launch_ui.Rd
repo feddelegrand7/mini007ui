@@ -59,6 +59,9 @@ Opens the mini007ui control room in your browser:
   human-in-the-loop step.
 * **Prompts** - versioned prompts with labels, diffs and one-click use as
   an agent's instruction.
+* **Models** - the models your agents called, with their usage and price.
+  Set a price for models ellmer has none for; it is saved in the store,
+  used for the cost of new calls and can fill in the cost of past ones.
 
 `launch_ui()` runs the app in the current R session, which lets the
 Playground and Review pages drive the live objects you pass in; the R

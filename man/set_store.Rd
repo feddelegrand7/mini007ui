@@ -28,7 +28,9 @@ versions - in a single local SQLite file (the *store*).
 The default location is a file in the session's temporary directory, so
 traces disappear when R exits. Point `set_store()` at a file of your own to
 keep them, or set `options(mini007ui.store = "path/to/traces.sqlite")` in
-your `.Rprofile`. Because the store is a plain SQLite file, a second R
+your `.Rprofile`. Model prices set on the app's Models page are saved in the
+store and registered with mini007 (see `mini007::set_prices()`) when the
+store becomes active. Because the store is a plain SQLite file, a second R
 process (see [launch_ui_background()]) can read it while you keep working in
 the console.
 }

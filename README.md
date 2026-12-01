@@ -1,5 +1,9 @@
 # mini007ui
 
+<!-- badges: start -->
+[![R-CMD-check](https://github.com/feddelegrand7/mini007ui/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/feddelegrand7/mini007ui/actions/workflows/R-CMD-check.yaml)
+<!-- badges: end -->
+
 A small, local, [Langfuse](https://langfuse.com/)-inspired control room for
 [mini007](https://github.com/feddelegrand7/mini007) agents, built with
 `shiny` + `bslib`.
@@ -28,6 +32,11 @@ A small, local, [Langfuse](https://langfuse.com/)-inspired control room for
   and the issues `$validate()` finds in it.
 - **Prompts.** A versioned prompt registry with `production`/`staging` labels,
   diffs between versions and one-click "use as instruction" on a live agent.
+- **Models & prices.** Every model your agents called, with its usage and
+  cost. ellmer has no price for models newer than its price table, so their
+  calls cost nothing in the totals: set their price here and it is saved in
+  the store, used for new calls (and for your agents' budgets, through
+  `mini007::set_prices()`), and can fill in the cost of past calls.
 
 Everything runs locally. There is no server to deploy and no account to
 create.
@@ -36,11 +45,13 @@ create.
 
 ```r
 # install.packages("remotes")
-remotes::install_local("path/to/mini007ui")
+remotes::install_github("feddelegrand7/mini007ui")
 ```
 
-Human review needs mini007's pause/resume human-in-the-loop (mini007 >= 0.6.0,
-currently the development version). The rest works with mini007 0.5.0.
+Human review and model prices need mini007's pause/resume human-in-the-loop
+and price registry (mini007 >= 0.6.0, currently the development version:
+`remotes::install_github("feddelegrand7/mini007")`). The rest works with
+mini007 0.5.0.
 
 ## Try it offline
 
@@ -132,8 +143,8 @@ wrapper:
 - is removed by `uninstrument()`, and can be paused globally with
   `options(mini007ui.enabled = FALSE)`.
 
-The store is a single SQLite file (`observations`, `scores` and `prompts`
-tables) that you can query with DBI or share with teammates.
+The store is a single SQLite file (`observations`, `scores`, `prompts` and
+`prices` tables) that you can query with DBI or share with teammates.
 
 ## Limitations and next steps
 

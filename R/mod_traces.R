@@ -126,6 +126,11 @@ mod_traces_server <- function(id, store, revision, open_trace) {
         ))
       }
       tagList(
+        div(
+          class = "m7-trace-actions",
+          shiny::actionButton(ns("delete_trace"), label = NULL, icon = shiny::icon("trash-can"),
+                              class = "btn-sm btn-outline-danger", title = "Delete this trace")
+        ),
         shiny::uiOutput(ns("head")),
         shiny::uiOutput(ns("tree")),
         shiny::uiOutput(ns("obs")),
@@ -214,6 +219,30 @@ mod_traces_server <- function(id, store, revision, open_trace) {
         )
       ))
     })
+    shiny::observeEvent(input$delete_trace, {
+      shiny::req(selected())
+      shiny::showModal(shiny::modalDialog(
+        title = "Delete this trace?",
+        tags$p("This removes the trace, its observations and its scores from ", tags$code(store$path), "."),
+        footer = tagList(
+          shiny::modalButton("Cancel"),
+          shiny::actionButton(ns("delete_trace_confirm"), "Delete trace", class = "btn-danger")
+        )
+      ))
+    })
+    shiny::observeEvent(input$delete_trace_confirm, {
+      shiny::req(selected())
+      delete_trace(selected(), store)
+      # Move to the next trace in the list, if any.
+      ids <- traces()$trace_id
+      pos <- match(selected(), ids)
+      rest <- if (is.na(pos)) ids else ids[-pos]
+      next_pos <- min(if (is.na(pos)) 1L else pos, length(rest))
+      selected(if (length(rest)) rest[[next_pos]] else NULL)
+      selected_obs(NULL)
+      shiny::removeModal()
+    })
+
     shiny::observeEvent(input$clear_confirm, {
       clear_traces(store)
       selected(NULL)
@@ -231,7 +260,7 @@ trace_table_data <- function(traces) {
     Time = sprintf(
       '<span title="%s">%s</span>',
       format(traces$start_time, "%Y-%m-%d %H:%M:%S"),
-      ifelse(as.Date(traces$start_time) == Sys.Date(),
+      ifelse(is_today(traces$start_time),
              format(traces$start_time, "%H:%M:%S"), format(traces$start_time, "%b %d"))
     ),
     Trace = sprintf(

@@ -1,3 +1,22 @@
+# mini007ui (development version)
+
+- Models page: every model your agents called, with its calls, tokens,
+  cost and price, and where the price comes from (saved in the store, set
+  with `mini007::set_prices()`, ellmer's own table, or missing). Prices set
+  there are saved in the store, registered with mini007 whenever the store
+  is active (so agents' costs and budgets use them too), and can fill in the
+  cost of past calls recorded without one.
+- Traced LLM calls use the price registered with `mini007::set_prices()`
+  over ellmer's, as agents do. Calls to a model ellmer has no price for used
+  to be recorded without a cost.
+- Dashboard: a warning when some LLM calls have no cost (their model has no
+  price), and "Recent errors" and "Slowest traces" cards that open the trace
+  in the explorer.
+- Trace explorer: delete a single trace.
+- The trace list and the dashboard tell "today" in the local time zone
+  instead of UTC.
+- The offline demo has an agent on a model with no price.
+
 # mini007ui 0.2.0
 
 Support for the classes and features of recent mini007 versions.

@@ -66,18 +66,21 @@ backfill_costs <- function(store, model, input, output, provider = NA) {
 # left alone unless the store has a price for the same model. Cheap when
 # nothing changed: called before every traced LLM call.
 sync_prices <- function(store = get_store(), force = FALSE) {
+  if (!has_price_registry()) return(invisible(FALSE))
   stamp <- price_stamp(store)
   if (!force && identical(.state$price_sync[[store$path]], stamp)) return(invisible(FALSE))
   prices <- store_prices(store)
+  set_prices <- mini007_fn("set_prices")
+  clear_prices <- mini007_fn("clear_prices")
   pushed <- .state$pushed_prices %||% list()
   keys <- price_keys(prices$provider, prices$model)
   for (old in setdiff(names(pushed), keys)) {
     p <- pushed[[old]]
-    mini007::clear_prices(p$model, provider = if (!is.na(p$provider)) p$provider)
+    clear_prices(p$model, provider = if (!is.na(p$provider)) p$provider)
   }
   pushed <- list()
   for (i in seq_len(nrow(prices))) {
-    mini007::set_prices(
+    set_prices(
       prices$model[[i]], input = prices$input[[i]], output = prices$output[[i]],
       cached_input = prices$cached_input[[i]],
       provider = if (!is.na(prices$provider[[i]])) prices$provider[[i]]
@@ -110,6 +113,42 @@ model_usage <- function(store) {
      WHERE type = 'generation' AND model IS NOT NULL
      GROUP BY model
      ORDER BY calls DESC")
+}
+
+# mini007 >= 0.6.0 has a price registry (set_prices(), get_prices(),
+# clear_prices()); older versions only have ellmer's prices.
+has_price_registry <- function() {
+  all(c("set_prices", "get_prices", "clear_prices") %in% getNamespaceExports("mini007"))
+}
+
+mini007_fn <- function(name) getExportedValue("mini007", name)
+
+# mini007's registered prices, or an empty table.
+registry_prices <- function() {
+  if (has_price_registry()) return(mini007_fn("get_prices")())
+  data.frame(provider = character(), model = character(), input = numeric(),
+             output = numeric(), cached_input = numeric(), stringsAsFactors = FALSE)
+}
+
+# The registered price of an ellmer chat's model, or NULL.
+chat_price <- function(chat) {
+  registry <- registry_prices()
+  if (!nrow(registry)) return(NULL)
+  info <- object_info(chat)
+  if (!is_scalar_string(info$model)) return(NULL)
+  row <- registered_price(registry, info$provider, info$model)
+  if (is.null(row)) NULL else as.list(row)
+}
+
+# Cost in USD of one turn's tokens, c(input, output, cached_input), where
+# `input` excludes the cached tokens (ellmer's convention). Cached tokens are
+# charged at the input price when no cached price is set.
+tokens_cost <- function(tokens, price) {
+  tokens <- c(as.numeric(tokens), 0, 0, 0)[1:3]
+  tokens[is.na(tokens)] <- 0
+  cached <- price$cached_input
+  if (is.null(cached) || is.na(cached)) cached <- price$input
+  sum(tokens * c(price$input, price$output, cached)) / 1e6
 }
 
 # The registered price that applies to a model, as mini007 would pick it.

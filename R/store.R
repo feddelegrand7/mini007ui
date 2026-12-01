@@ -12,7 +12,9 @@
 #' The default location is a file in the session's temporary directory, so
 #' traces disappear when R exits. Point `set_store()` at a file of your own to
 #' keep them, or set `options(mini007ui.store = "path/to/traces.sqlite")` in
-#' your `.Rprofile`. Because the store is a plain SQLite file, a second R
+#' your `.Rprofile`. Model prices set on the app's Models page are saved in the
+#' store and registered with mini007 (see `mini007::set_prices()`) when the
+#' store becomes active. Because the store is a plain SQLite file, a second R
 #' process (see [launch_ui_background()]) can read it while you keep working in
 #' the console.
 #'
@@ -30,6 +32,8 @@ set_store <- function(path = default_store_path()) {
   old <- .state$store
   if (!is.null(old) && !identical(old, store)) close_store(old)
   .state$store <- store
+  # Prices saved in this store apply to every agent of the session.
+  safely(sync_prices(store))
   invisible(store)
 }
 
@@ -142,6 +146,17 @@ create_schema <- function(con) {
        created_at     REAL NOT NULL,
        updated_at     REAL NOT NULL,
        UNIQUE (name, version)
+     )",
+    # Model prices in USD per million tokens. `provider` is '' for "any
+    # provider" (SQLite treats NULLs as distinct in a UNIQUE constraint).
+    "CREATE TABLE IF NOT EXISTS prices (
+       provider     TEXT NOT NULL DEFAULT '',
+       model        TEXT NOT NULL,
+       input        REAL NOT NULL,
+       output       REAL NOT NULL,
+       cached_input REAL,
+       updated_at   REAL NOT NULL,
+       UNIQUE (provider, model)
      )"
   )
   for (sql in statements) DBI::dbExecute(con, sql)
@@ -177,7 +192,9 @@ store_revision <- function(store) {
            (SELECT COALESCE(MAX(updated_at), 0) FROM observations) AS obs_upd,
            (SELECT COUNT(*) FROM scores)                        AS n_scores,
            (SELECT COUNT(*) FROM prompts)                       AS n_prompts,
-           (SELECT COALESCE(MAX(updated_at), 0) FROM prompts)   AS prompts_upd")
+           (SELECT COALESCE(MAX(updated_at), 0) FROM prompts)   AS prompts_upd,
+           (SELECT COUNT(*) FROM prices)                        AS n_prices,
+           (SELECT COALESCE(MAX(updated_at), 0) FROM prices)    AS prices_upd")
   paste(unlist(res, use.names = FALSE), collapse = ":")
 }
 
@@ -197,6 +214,14 @@ clear_traces <- function(store = get_store()) {
   n <- db_exec(store, "DELETE FROM observations")
   db_exec(store, "DELETE FROM scores")
   .state$links <- list()
+  invisible(n)
+}
+
+# Remove one trace: its observations and its scores.
+delete_trace <- function(trace_id, store = get_store()) {
+  store <- open_store(store)
+  n <- db_exec(store, "DELETE FROM observations WHERE trace_id = ?", list(trace_id))
+  db_exec(store, "DELETE FROM scores WHERE trace_id = ?", list(trace_id))
   invisible(n)
 }
 
