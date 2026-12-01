@@ -1,4 +1,4 @@
-# mini007ui (development version)
+# mini007ui 0.3.0
 
 - Models page: every model your agents called, with its calls, tokens,
   cost and price, and where the price comes from (saved in the store, set

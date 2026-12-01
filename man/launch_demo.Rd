@@ -7,14 +7,14 @@
 launch_demo(host = "127.0.0.1", port = NULL, launch.browser = interactive())
 }
 \arguments{
-\item{host, port, launch.browser}{Passed to [shiny::runApp()].}
+\item{host, port, launch.browser}{Passed to \code{\link[shiny:runApp]{shiny::runApp()}}.}
 }
 \value{
 Returns when the app stops.
 }
 \description{
 Starts the app on a fully offline demo: mock agents, a LeadAgent and a
-Workflow (see [demo_objects()]), a few pre-recorded traces, prompt versions
+Workflow (see \code{\link[=demo_objects]{demo_objects()}}), a few pre-recorded traces, prompt versions
 and a run waiting for human review. No API key is needed. The demo uses a
 temporary store and restores your active store when the app stops.
 }

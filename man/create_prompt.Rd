@@ -28,55 +28,56 @@ compile_prompt(.prompt, ...)
 \arguments{
 \item{name}{Prompt name.}
 
-\item{text}{Prompt text. May contain `{{variable}}` placeholders.}
+\item{text}{Prompt text. May contain \code{\{\{variable\}\}} placeholders.}
 
 \item{labels}{Character vector of labels to put on this version, e.g.
-`"production"`. Labels are moved away from other versions.}
+\code{"production"}. Labels are moved away from other versions.}
 
 \item{config}{Optional named list stored with the version (e.g. the model
 or temperature it was designed for).}
 
 \item{commit_message}{Optional description of the change.}
 
-\item{store}{A store, see [set_store()].}
+\item{store}{A store, see \code{\link[=set_store]{set_store()}}.}
 
 \item{version}{Version number to fetch or label.}
 
-\item{label}{Label to fetch, e.g. `"staging"`.}
+\item{label}{Label to fetch, e.g. \code{"staging"}.}
 
-\item{name_filter}{For `list_prompts()`: `NULL` to list all prompts (one
+\item{name_filter}{For \code{list_prompts()}: \code{NULL} to list all prompts (one
 row per prompt), or a prompt name to list its versions.}
 
-\item{.prompt}{An `m7ui_prompt` (from `get_prompt()`) or a string. (The
-leading dot keeps variables such as `p` from being partially matched to
+\item{.prompt}{An \code{m7ui_prompt} (from \code{get_prompt()}) or a string. (The
+leading dot keeps variables such as \code{p} from being partially matched to
 it.)}
 
-\item{...}{Values for the `{{variable}}` placeholders, as `name = value`.}
+\item{...}{Values for the \code{\{\{variable\}\}} placeholders, as \code{name = value}.}
 }
 \value{
-`create_prompt()`, `get_prompt()` and `set_prompt_labels()` return
-  an `m7ui_prompt` object (a list with `name`, `version`, `text`,
-  `labels`, `config`, ...). `list_prompts()` returns a data frame and
-  `compile_prompt()` a string.
+\code{create_prompt()}, \code{get_prompt()} and \code{set_prompt_labels()} return
+an \code{m7ui_prompt} object (a list with \code{name}, \code{version}, \code{text},
+\code{labels}, \code{config}, ...). \code{list_prompts()} returns a data frame and
+\code{compile_prompt()} a string.
 }
 \description{
 A small prompt registry, stored alongside the traces:
-
-* `create_prompt()` saves a new version of a prompt (the first call
-  creates version 1, every later call with the same `name` creates the
-  next version).
-* `get_prompt()` fetches a version: an explicit `version`, the version
-  carrying a `label`, or by default the `"production"` version (falling
-  back to the latest one).
-* `set_prompt_labels()` moves labels such as `"production"` or
-  `"staging"` between versions. A label points to at most one version of
-  a prompt, so promoting a version is a one-liner.
-* `list_prompts()` lists prompts, or the versions of one prompt.
-* `compile_prompt()` fills `{{variable}}` placeholders.
+\itemize{
+\item \code{create_prompt()} saves a new version of a prompt (the first call
+creates version 1, every later call with the same \code{name} creates the
+next version).
+\item \code{get_prompt()} fetches a version: an explicit \code{version}, the version
+carrying a \code{label}, or by default the \code{"production"} version (falling
+back to the latest one).
+\item \code{set_prompt_labels()} moves labels such as \code{"production"} or
+\code{"staging"} between versions. A label points to at most one version of
+a prompt, so promoting a version is a one-liner.
+\item \code{list_prompts()} lists prompts, or the versions of one prompt.
+\item \code{compile_prompt()} fills \code{\{\{variable\}\}} placeholders.
+}
 
 Use a prompt as an agent's instruction with
-`Agent$new(name, instruction = get_prompt("researcher")$text, llm)` or
-swap it on a live agent with `agent$update_instruction()`. The app shows
+\code{Agent$new(name, instruction = get_prompt("researcher")$text, llm)} or
+swap it on a live agent with \code{agent$update_instruction()}. The app shows
 which prompt version an agent was running with in each trace.
 }
 \examples{

@@ -6,3 +6,5 @@
 ^db$
 ^.*\.sqlite(-wal|-shm)?$
 ^\.Rhistory$
+^cran-comments\.md$
+^CRAN-SUBMISSION$

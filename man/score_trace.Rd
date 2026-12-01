@@ -18,23 +18,23 @@ score_trace(
 get_scores(trace_id = NULL, store = get_store())
 }
 \arguments{
-\item{trace_id}{The id of the trace to score (see [get_traces()]).}
+\item{trace_id}{The id of the trace to score (see \code{\link[=get_traces]{get_traces()}}).}
 
-\item{name}{Name of the score, e.g. `"helpfulness"` or `"correct"`.}
+\item{name}{Name of the score, e.g. \code{"helpfulness"} or \code{"correct"}.}
 
-\item{value}{A single number. Use `1`/`0` for pass/fail style scores.}
+\item{value}{A single number. Use \code{1}/\code{0} for pass/fail style scores.}
 
 \item{comment}{Optional free-text comment.}
 
 \item{observation_id}{Optional id of a specific observation of the trace.}
 
-\item{source}{Who produced the score, e.g. `"human"` or `"api"`.}
+\item{source}{Who produced the score, e.g. \code{"human"} or \code{"api"}.}
 
-\item{store}{A store, see [set_store()].}
+\item{store}{A store, see \code{\link[=set_store]{set_store()}}.}
 }
 \value{
-`score_trace()` returns the new score id, invisibly.
-  `get_scores()` returns a data frame.
+\code{score_trace()} returns the new score id, invisibly.
+\code{get_scores()} returns a data frame.
 }
 \description{
 Attach an evaluation to a trace (or to one observation of it): a human

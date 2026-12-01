@@ -25,51 +25,52 @@ launch_ui_background(
 )
 }
 \arguments{
-\item{...}{mini007 objects (`Agent`, `LeadAgent`, `Workflow`,
-`WorkflowAgent`) to make available in the app, optionally named, or
+\item{...}{mini007 objects (\code{Agent}, \code{LeadAgent}, \code{Workflow},
+\code{WorkflowAgent}) to make available in the app, optionally named, or
 lists of them.}
 
-\item{store}{A store or a path to a store file (see [set_store()]); it
+\item{store}{A store or a path to a store file (see \code{\link[=set_store]{set_store()}}); it
 becomes the active store.}
 
-\item{instrument}{If `TRUE` (default), [instrument()] the objects so their
+\item{instrument}{If \code{TRUE} (default), \code{\link[=instrument]{instrument()}} the objects so their
 calls are traced.}
 
-\item{host, port, launch.browser}{Passed to [shiny::runApp()].}
+\item{host, port, launch.browser}{Passed to \code{\link[shiny:runApp]{shiny::runApp()}}.}
 
-\item{objects}{For `mini007ui_app()`: a (named) list of mini007 objects,
-as passed to `...` in `launch_ui()`.}
+\item{objects}{For \code{mini007ui_app()}: a (named) list of mini007 objects,
+as passed to \code{...} in \code{launch_ui()}.}
 }
 \value{
-`launch_ui()` returns when the app stops. `launch_ui_background()`
-  returns the background process (a [callr::r_bg()] handle); call
-  `$kill()` on it to stop the app. `mini007ui_app()` returns a
-  `shiny.appobj`, e.g. to deploy the app or embed it elsewhere.
+\code{launch_ui()} returns when the app stops. \code{launch_ui_background()}
+returns the background process (a \code{\link[callr:r_bg]{callr::r_bg()}} handle); call
+\verb{$kill()} on it to stop the app. \code{mini007ui_app()} returns a
+\code{shiny.appobj}, e.g. to deploy the app or embed it elsewhere.
 }
 \description{
 Opens the mini007ui control room in your browser:
+\itemize{
+\item \strong{Dashboard} - traces, LLM calls, cost, tokens, latency and errors over
+time, broken down by agent and model.
+\item \strong{Traces} - every recorded call as a tree of spans and LLM generations
+with a timeline, inputs, outputs, token usage, cost, errors and scores.
+\item \strong{Playground} - chat with live agents, run LeadAgents (orchestrate,
+plan, broadcast, judge) and Workflows (with their graph).
+\item \strong{Review} - approve, edit or abort Workflow/LeadAgent runs paused at a
+human-in-the-loop step.
+\item \strong{Prompts} - versioned prompts with labels, diffs and one-click use as
+an agent's instruction.
+\item \strong{Models} - the models your agents called, with their usage and price.
+Set a price for models ellmer has none for; it is saved in the store,
+used for the cost of new calls and can fill in the cost of past ones.
+}
 
-* **Dashboard** - traces, LLM calls, cost, tokens, latency and errors over
-  time, broken down by agent and model.
-* **Traces** - every recorded call as a tree of spans and LLM generations
-  with a timeline, inputs, outputs, token usage, cost, errors and scores.
-* **Playground** - chat with live agents, run LeadAgents (orchestrate,
-  plan, broadcast, judge) and Workflows (with their graph).
-* **Review** - approve, edit or abort Workflow/LeadAgent runs paused at a
-  human-in-the-loop step.
-* **Prompts** - versioned prompts with labels, diffs and one-click use as
-  an agent's instruction.
-* **Models** - the models your agents called, with their usage and price.
-  Set a price for models ellmer has none for; it is saved in the store,
-  used for the cost of new calls and can fill in the cost of past ones.
-
-`launch_ui()` runs the app in the current R session, which lets the
+\code{launch_ui()} runs the app in the current R session, which lets the
 Playground and Review pages drive the live objects you pass in; the R
 console is busy until you stop the app. To keep the console free, use
-`launch_ui_background()` instead: it serves the same app from a separate R
+\code{launch_ui_background()} instead: it serves the same app from a separate R
 process that reads the store file, so traces recorded by the objects you
 work with in the console appear live (the Playground and Review pages are
-only available with `launch_ui()`).
+only available with \code{launch_ui()}).
 }
 \examples{
 if (interactive()) {

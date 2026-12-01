@@ -7,19 +7,19 @@
 demo_objects(latency = c(0.2, 0.9))
 }
 \arguments{
-\item{latency}{Latency of every mock call, see [mock_chat()].}
+\item{latency}{Latency of every mock call, see \code{\link[=mock_chat]{mock_chat()}}.}
 }
 \value{
 A named list of mini007 objects.
 }
 \description{
-Builds a small, fully offline multi-agent setup backed by [mock_chat()]:
-three agents (`researcher`, `summarizer`, `translator`), a `LeadAgent`
-(`lead`) coordinating them, and a three-Station `Workflow` (`brief`) that
+Builds a small, fully offline multi-agent setup backed by \code{\link[=mock_chat]{mock_chat()}}:
+three agents (\code{researcher}, \code{summarizer}, \code{translator}), a \code{LeadAgent}
+(\code{lead}) coordinating them, and a three-Station \code{Workflow} (\code{brief}) that
 pauses for human review at step 2 when the installed mini007 supports
 pause/resume human-in-the-loop. With a recent mini007, it also has a
-`RouterAgent` (`desk`) that sends each request to one of the three agents,
-and a `ReActAgent` (`guide`) that calls a weather tool and a `historian`
+\code{RouterAgent} (\code{desk}) that sends each request to one of the three agents,
+and a \code{ReActAgent} (\code{guide}) that calls a weather tool and a \code{historian}
 agent used as a tool.
 }
 \examples{

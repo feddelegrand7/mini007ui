@@ -13,7 +13,7 @@
 #'   `"staging"` between versions. A label points to at most one version of
 #'   a prompt, so promoting a version is a one-liner.
 #' * `list_prompts()` lists prompts, or the versions of one prompt.
-#' * `compile_prompt()` fills `{{variable}}` placeholders.
+#' * `compile_prompt()` fills \code{\{\{variable\}\}} placeholders.
 #'
 #' Use a prompt as an agent's instruction with
 #' `Agent$new(name, instruction = get_prompt("researcher")$text, llm)` or
@@ -21,7 +21,7 @@
 #' which prompt version an agent was running with in each trace.
 #'
 #' @param name Prompt name.
-#' @param text Prompt text. May contain `{{variable}}` placeholders.
+#' @param text Prompt text. May contain \code{\{\{variable\}\}} placeholders.
 #' @param labels Character vector of labels to put on this version, e.g.
 #'   `"production"`. Labels are moved away from other versions.
 #' @param config Optional named list stored with the version (e.g. the model
@@ -148,7 +148,7 @@ list_prompts <- function(name_filter = NULL, store = get_store()) {
 #' @param .prompt An `m7ui_prompt` (from `get_prompt()`) or a string. (The
 #'   leading dot keeps variables such as `p` from being partially matched to
 #'   it.)
-#' @param ... Values for the `{{variable}}` placeholders, as `name = value`.
+#' @param ... Values for the \code{\{\{variable\}\}} placeholders, as `name = value`.
 #' @export
 compile_prompt <- function(.prompt, ...) {
   text <- if (inherits(.prompt, "m7ui_prompt")) .prompt$text else .prompt

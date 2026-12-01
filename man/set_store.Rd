@@ -10,28 +10,29 @@ set_store(path = default_store_path())
 get_store()
 }
 \arguments{
-\item{path}{Path to the SQLite file. Use `":memory:"` for a throw-away
+\item{path}{Path to the SQLite file. Use \code{":memory:"} for a throw-away
 in-memory store (it cannot be shared with another process).}
 }
 \value{
-An `m7ui_store` object (invisibly for `set_store()`).
+An \code{m7ui_store} object (invisibly for \code{set_store()}).
 }
 \description{
 mini007ui keeps everything it records - traces, scores and prompt
-versions - in a single local SQLite file (the *store*).
-
-* `set_store()` opens (and creates if needed) a store and makes it the
-  active one. Every instrumented object writes to the active store.
-* `get_store()` returns the active store, opening the default one on first
-  use.
+versions - in a single local SQLite file (the \emph{store}).
+\itemize{
+\item \code{set_store()} opens (and creates if needed) a store and makes it the
+active one. Every instrumented object writes to the active store.
+\item \code{get_store()} returns the active store, opening the default one on first
+use.
+}
 
 The default location is a file in the session's temporary directory, so
-traces disappear when R exits. Point `set_store()` at a file of your own to
-keep them, or set `options(mini007ui.store = "path/to/traces.sqlite")` in
-your `.Rprofile`. Model prices set on the app's Models page are saved in the
-store and registered with mini007 (see `mini007::set_prices()`) when the
+traces disappear when R exits. Point \code{set_store()} at a file of your own to
+keep them, or set \code{options(mini007ui.store = "path/to/traces.sqlite")} in
+your \code{.Rprofile}. Model prices set on the app's Models page are saved in the
+store and registered with mini007 (see \code{mini007::set_prices()}) when the
 store becomes active. Because the store is a plain SQLite file, a second R
-process (see [launch_ui_background()]) can read it while you keep working in
+process (see \code{\link[=launch_ui_background]{launch_ui_background()}}) can read it while you keep working in
 the console.
 }
 \examples{

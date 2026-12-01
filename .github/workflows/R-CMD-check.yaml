@@ -12,15 +12,19 @@ permissions: read-all
 jobs:
   R-CMD-check:
     runs-on: ${{ matrix.config.os }}
-    name: ${{ matrix.config.os }} (R ${{ matrix.config.r }})
+    name: ${{ matrix.config.os }} (R ${{ matrix.config.r }}, ${{ matrix.config.mini007 }})
     strategy:
       fail-fast: false
       # No macOS runner: hosted macOS runners are often unavailable, and the
       # package is developed and checked locally on macOS.
       matrix:
         config:
-          - {os: ubuntu-latest, r: 'release'}
-          - {os: windows-latest, r: 'release'}
+          # mini007 from GitHub, with its newest classes and prices.
+          - {os: ubuntu-latest,  r: 'release', mini007: 'github::feddelegrand7/mini007'}
+          - {os: windows-latest, r: 'release', mini007: 'github::feddelegrand7/mini007'}
+          # What CRAN checks: the CRAN version of mini007, on release and devel.
+          - {os: ubuntu-latest,  r: 'release', mini007: 'any::mini007'}
+          - {os: ubuntu-latest,  r: 'devel',   mini007: 'any::mini007'}
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       R_KEEP_PKG_SOURCE: yes
@@ -33,9 +37,7 @@ jobs:
           use-public-rspm: true
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          # Test against the development version of mini007 too, which has
-          # the newest classes (RouterAgent, ReActAgent...) and prices.
-          extra-packages: any::rcmdcheck, github::feddelegrand7/mini007
+          extra-packages: any::rcmdcheck, ${{ matrix.config.mini007 }}
           needs: check
       - uses: r-lib/actions/check-r-package@v2
         with:

@@ -14,33 +14,33 @@ mock_chat(
 )
 }
 \arguments{
-\item{responder}{`NULL` (default simulator), a character vector of canned
+\item{responder}{\code{NULL} (default simulator), a character vector of canned
 answers (used in turn, recycled), or a
-`function(prompt, system_prompt)` returning a string.}
+\verb{function(prompt, system_prompt)} returning a string.}
 
 \item{model, provider}{Names reported in traces.}
 
-\item{latency}{Seconds to wait per call: a number, or a `c(min, max)`
+\item{latency}{Seconds to wait per call: a number, or a \code{c(min, max)}
 range for a random latency.}
 
-\item{price}{Price in USD per million tokens, `c(input, output)`.}
+\item{price}{Price in USD per million tokens, \code{c(input, output)}.}
 
 \item{error_rate}{Probability that a call fails with a simulated provider
 error.}
 }
 \value{
-A `MockChat` object.
+A \code{MockChat} object.
 }
 \description{
-`mock_chat()` creates a fake chat object that mini007 accepts wherever it
-expects an ellmer chat (`Agent$new(llm_object = )`, `LeadAgent$new()`).
-No API key and no network are needed: answers come from `responder`, token
-usage is estimated from text length and cost is computed from `price`, so
+\code{mock_chat()} creates a fake chat object that mini007 accepts wherever it
+expects an ellmer chat (\code{Agent$new(llm_object = )}, \code{LeadAgent$new()}).
+No API key and no network are needed: answers come from \code{responder}, token
+usage is estimated from text length and cost is computed from \code{price}, so
 traces look like the real thing. Useful to try the app, write examples
 and unit-test agent pipelines.
 
 The default responder is a tiny rule-based simulator that understands the
-prompts `LeadAgent` uses for task decomposition and agent matching, so
+prompts \code{LeadAgent} uses for task decomposition and agent matching, so
 orchestration works end to end.
 }
 \examples{

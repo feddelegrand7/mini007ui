@@ -7,7 +7,7 @@
 clear_traces(store = get_store())
 }
 \arguments{
-\item{store}{A store, see [set_store()].}
+\item{store}{A store, see \code{\link[=set_store]{set_store()}}.}
 }
 \value{
 The number of deleted observations, invisibly.

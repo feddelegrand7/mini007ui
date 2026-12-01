@@ -13,58 +13,58 @@ uninstrument(x, recursive = TRUE)
 is_instrumented(x)
 }
 \arguments{
-\item{x}{An `Agent`, `LeadAgent`, `Workflow`, `WorkflowAgent`, an ellmer
-`Chat`, or a list of those.}
+\item{x}{An \code{Agent}, \code{LeadAgent}, \code{Workflow}, \code{WorkflowAgent}, an ellmer
+\code{Chat}, or a list of those.}
 
-\item{recursive}{If `TRUE` (default), also instrument the objects `x`
+\item{recursive}{If \code{TRUE} (default), also instrument the objects \code{x}
 delegates to (its LLM object, a LeadAgent's registered agents, a
-Workflow's Station handlers). Objects registered *after* the call are
-picked up automatically the next time `x` runs.}
+Workflow's Station handlers). Objects registered \emph{after} the call are
+picked up automatically the next time \code{x} runs.}
 
-\item{quiet}{If `FALSE`, print a one-line summary.}
+\item{quiet}{If \code{FALSE}, print a one-line summary.}
 }
 \value{
-`x`, invisibly.
+\code{x}, invisibly.
 
-`is_instrumented()`: `TRUE` if any traced method of `x` is wrapped.
+\code{is_instrumented()}: \code{TRUE} if any traced method of \code{x} is wrapped.
 }
 \description{
-`instrument()` makes a mini007 object observable. From then on, every call
+\code{instrument()} makes a mini007 object observable. From then on, every call
 to its main methods is recorded as a trace in the active store (see
-[set_store()]), together with the nested calls it triggers: a `LeadAgent`
+\code{\link[=set_store]{set_store()}}), together with the nested calls it triggers: a \code{LeadAgent}
 trace contains its planning LLM calls and one span per delegated agent, a
-`Workflow` trace contains one span per Station, and every LLM round-trip
-is recorded as a *generation* with its model, token usage, cost and tool
-calls.
+\code{Workflow} trace contains one span per Station, and every LLM round-trip
+is recorded as a \emph{generation} with its model, token usage, cost and tool
+calls.\tabular{ll}{
+   Object \tab Traced methods \cr
+   \code{Agent} \tab \code{invoke()}, \code{plan_and_execute()}, \code{validate_response()}, \code{generate_execute_r_code()}, \code{clear_and_summarise_messages()} \cr
+   \code{ReActAgent} \tab as \code{Agent}; the span of \code{invoke()} also records the Think / Act / Observe steps \cr
+   \code{RouterAgent} \tab \code{invoke()}, \code{route()}; the span records the chosen agent and the reason \cr
+   \code{ArchitectAgent} \tab \code{design()}, \code{interview()}, \code{draft_blueprint()}, \code{revise()}, \code{write_tools()}, \code{build()} \cr
+   \code{LeadAgent} \tab \code{invoke()}, \code{resume()}, \code{generate_plan()}, \code{broadcast()}, \code{judge_and_choose_best_response()}, \code{agents_dialog()}, \code{validate_response()} \cr
+   \code{Workflow} \tab \code{run()}, \code{resume()}, each Station, each parallel group \cr
+   \code{WorkflowAgent} \tab \code{invoke()} \cr
+   ellmer \code{Chat} \tab \code{chat()}, \code{chat_structured()} (as generations) \cr
+}
 
-| Object           | Traced methods |
-|------------------|----------------|
-| `Agent`          | `invoke()`, `plan_and_execute()`, `validate_response()`, `generate_execute_r_code()`, `clear_and_summarise_messages()` |
-| `ReActAgent`     | as `Agent`; the span of `invoke()` also records the Think / Act / Observe steps |
-| `RouterAgent`    | `invoke()`, `route()`; the span records the chosen agent and the reason |
-| `ArchitectAgent` | `design()`, `interview()`, `draft_blueprint()`, `revise()`, `write_tools()`, `build()` |
-| `LeadAgent`      | `invoke()`, `resume()`, `generate_plan()`, `broadcast()`, `judge_and_choose_best_response()`, `agents_dialog()`, `validate_response()` |
-| `Workflow`       | `run()`, `resume()`, each Station, each parallel group |
-| `WorkflowAgent`  | `invoke()` |
-| ellmer `Chat`    | `chat()`, `chat_structured()` (as generations) |
 
 Agents called by other agents are traced inside the caller's trace: the
-agents a `RouterAgent` routes to, and agents used as tools through
-`$as_tool()` (their calls appear under the LLM call that asked for
-them). A streamed call (`stream = TRUE` or `on_event`) is recorded as one
+agents a \code{RouterAgent} routes to, and agents used as tools through
+\verb{$as_tool()} (their calls appear under the LLM call that asked for
+them). A streamed call (\code{stream = TRUE} or \code{on_event}) is recorded as one
 generation with its tokens and cost once the stream ends.
 
-Instrumentation happens **in place**: R6 objects are references, so the
+Instrumentation happens \strong{in place}: R6 objects are references, so the
 object you pass (and every other reference to it, e.g. inside a
-`LeadAgent` or a Workflow Station) is traced. Clones made afterwards with
-`$clone_agent()` are traced too, and correctly attributed to the clone.
+\code{LeadAgent} or a Workflow Station) is traced. Clones made afterwards with
+\verb{$clone_agent()} are traced too, and correctly attributed to the clone.
 
 Tracing never changes what a method returns and never makes it fail: if
 recording fails (for example because the store file is not writable), the
 call proceeds untraced and a single warning is emitted. Calls executed in
-`mirai` daemons (parallel Stations, parallel broadcasts) are not traced
+\code{mirai} daemons (parallel Stations, parallel broadcasts) are not traced
 individually; the parallel group itself is. Set
-`options(mini007ui.enabled = FALSE)` to pause tracing globally.
+\code{options(mini007ui.enabled = FALSE)} to pause tracing globally.
 }
 \examples{
 set_store(tempfile(fileext = ".sqlite"))

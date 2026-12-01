@@ -22,27 +22,29 @@ get_trace(trace_id, store = get_store())
 \item{search}{Optional text matched against the trace name, input and
 output.}
 
-\item{status}{Optional status filter: `"ok"`, `"error"`, `"paused"` or
-`"running"`.}
+\item{status}{Optional status filter: \code{"ok"}, \code{"error"}, \code{"paused"} or
+\code{"running"}.}
 
 \item{object}{Optional name of the agent/workflow that started the trace.}
 
-\item{since}{Optional `POSIXct` (or epoch seconds): only traces started
+\item{since}{Optional \code{POSIXct} (or epoch seconds): only traces started
 after it.}
 
-\item{store}{A store, see [set_store()].}
+\item{store}{A store, see \code{\link[=set_store]{set_store()}}.}
 
-\item{trace_id}{The id of a trace, as found in `get_traces()$trace_id`.}
+\item{trace_id}{The id of a trace, as found in \code{get_traces()$trace_id}.}
 }
 \value{
 A data frame.
 }
 \description{
-* `get_traces()` returns one row per trace (a top-level call such as
-  `agent$invoke()` or `workflow$run()`), with its total latency, token
-  usage, cost and average score.
-* `get_trace()` returns every observation of one trace - spans,
-  generations, tool calls and HITL events - ordered by start time.
+\itemize{
+\item \code{get_traces()} returns one row per trace (a top-level call such as
+\code{agent$invoke()} or \code{workflow$run()}), with its total latency, token
+usage, cost and average score.
+\item \code{get_trace()} returns every observation of one trace - spans,
+generations, tool calls and HITL events - ordered by start time.
+}
 }
 \examples{
 set_store(tempfile(fileext = ".sqlite"))
