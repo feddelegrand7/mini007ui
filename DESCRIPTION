@@ -1,0 +1,43 @@
+Package: mini007ui
+Type: Package
+Title: A 'shiny' Control Room for 'mini007' Agents
+Version: 0.2.0
+Authors@R:
+    person(given = c("Mohamed", "El", "Fodil"),
+           family = "Ihaddaden",
+           role = c("aut", "cre"),
+           email = "ihaddaden.fodeil@gmail.com")
+Description: A lightweight, local, 'Langfuse'-inspired companion for the
+    'mini007' multi-agent framework. Instruments 'mini007' agents (including
+    ReAct, router and architect agents), lead agents and workflows so that
+    every call is recorded as a trace (inputs, outputs,
+    latency, tokens, cost and errors) in a local 'SQLite' database, and
+    provides a 'shiny' application to explore traces, monitor cost and
+    latency, manage versioned prompts, chat with live agents and review
+    paused human-in-the-loop steps.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends:
+    R (>= 4.1.0)
+Imports:
+    bslib (>= 0.7.0),
+    commonmark (>= 1.9.0),
+    DBI (>= 1.1.0),
+    DiagrammeR (>= 1.0.11),
+    DT (>= 0.30),
+    ellmer (>= 0.4.0),
+    htmltools (>= 0.5.7),
+    jsonlite (>= 1.8.0),
+    methods,
+    mini007 (>= 0.5.0),
+    R6 (>= 2.5.0),
+    RSQLite (>= 2.3.0),
+    shiny (>= 1.8.1),
+    stats,
+    utils,
+    uuid (>= 1.2.0)
+Suggests:
+    callr,
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+RoxygenNote: 7.3.2
